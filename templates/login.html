@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar • Calculadora de Lucro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <style>
+        .login-wrapper {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            background-color: var(--bg-main);
+            transition: opacity 380ms ease, transform 380ms ease;
+        }
+
+        .login-wrapper.saindo {
+            opacity: 0;
+            transform: scale(1.02);
+        }
+
+        .bg-waves {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .wave-layer {
+            position: absolute;
+            width: 200%;
+            left: -50%;
+            bottom: -10%;
+            height: 65%;
+            opacity: 0.45;
+            animation: waveFloat 20s ease-in-out infinite alternate;
+        }
+
+        .wave-layer.wave-2 {
+            bottom: -18%;
+            height: 75%;
+            opacity: 0.28;
+            animation: waveFloatReverse 26s ease-in-out infinite alternate;
+        }
+
+        .ambient-glow {
+            position: absolute;
+            top: -15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 680px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 70%);
+            filter: blur(40px);
+            animation: glowDrift 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes waveFloat {
+            0% { transform: translateX(-4%) translateY(0px); }
+            100% { transform: translateX(4%) translateY(-18px); }
+        }
+
+        @keyframes waveFloatReverse {
+            0% { transform: translateX(4%) translateY(-10px); }
+            100% { transform: translateX(-4%) translateY(12px); }
+        }
+
+        @keyframes glowDrift {
+            0% { opacity: 0.75; transform: translateX(-52%) scale(0.96); }
+            100% { opacity: 1; transform: translateX(-48%) scale(1.05); }
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 410px;
+            background: rgba(20, 28, 23, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 36px 30px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            opacity: 0;
+            transform: translateY(22px);
+            animation: cardSlideUp 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes cardSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-card.erro-shake {
+            animation: cardShake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .brand-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.04));
+            border: 1px solid var(--border-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            margin-bottom: 14px;
+            box-shadow: 0 0 28px rgba(16, 185, 129, 0.18);
+        }
+
+        .logo-bar {
+            transform-origin: bottom;
+            transform: scaleY(0);
+            animation: barGrow 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .logo-bar-1 { animation-delay: 140ms; }
+        .logo-bar-2 { animation-delay: 220ms; }
+        .logo-bar-3 { animation-delay: 300ms; }
+
+        .logo-arrow {
+            stroke-dasharray: 42;
+            stroke-dashoffset: 42;
+            animation: arrowDraw 600ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
+        }
+
+        @keyframes barGrow {
+            to { transform: scaleY(1); }
+        }
+
+        @keyframes arrowDraw {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .brand-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .alert-box {
+            display: none;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            background-color: var(--danger-bg);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #FCA5A5;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .alert-box.visivel {
+            display: block;
+            animation: viewFadeIn 200ms ease;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 12px 16px;
+            margin-top: 6px;
+        }
+
+        .btn-primary.sucesso {
+            background: #10B981;
+            box-shadow: 0 0 28px rgba(16, 185, 129, 0.55);
+        }
+
+        .check-path {
+            stroke-dasharray: 24;
+            stroke-dashoffset: 24;
+            animation: checkDraw 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes checkDraw {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .login-footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <main id="login-wrapper" class="login-wrapper">
+        <div class="bg-waves" aria-hidden="true">
+            <div class="ambient-glow"></div>
+            <svg class="wave-layer" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="gradWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#10B981" stop-opacity="0.02"/>
+                        <stop offset="50%" stop-color="#10B981" stop-opacity="0.16"/>
+                        <stop offset="100%" stop-color="#10B981" stop-opacity="0.02"/>
+                    </linearGradient>
+                </defs>
+                <path fill="url(#gradWave1)" d="M0,192L80,186.7C160,181,320,171,480,181.3C640,192,800,224,960,218.7C1120,213,1280,171,1360,149.3L1440,128L1440,320L0,320Z"></path>
+            </svg>
+            <svg class="wave-layer wave-2" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="gradWave2" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#059669" stop-opacity="0.02"/>
+                        <stop offset="50%" stop-color="#10B981" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#059669" stop-opacity="0.02"/>
+                    </linearGradient>
+                </defs>
+                <path fill="url(#gradWave2)" d="M0,224L120,208C240,192,480,160,720,165.3C960,171,1200,213,1320,234.7L1440,256L1440,320L0,320Z"></path>
+            </svg>
+        </div>
+
+        <section id="login-card" class="login-card">
+            <div class="brand-header">
+                <div class="brand-badge" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect class="logo-bar logo-bar-1" x="4" y="14" width="3" height="6" rx="1" fill="currentColor" stroke="none"></rect>
+                        <rect class="logo-bar logo-bar-2" x="10.5" y="10" width="3" height="10" rx="1" fill="currentColor" stroke="none"></rect>
+                        <rect class="logo-bar logo-bar-3" x="17" y="6" width="3" height="14" rx="1" fill="currentColor" stroke="none"></rect>
+                        <path class="logo-arrow" d="M3 12L9.5 6.5L13.5 9.5L21 3"></path>
+                    </svg>
+                </div>
+                <h1 class="brand-title">Calculadora de Lucro</h1>
+                <p class="brand-subtitle">Controle hoje, lucro sempre.</p>
+            </div>
+
+            <div id="login-erro" class="alert-box" role="alert"></div>
+
+            <form id="form-login" novalidate>
+                <div class="form-group">
+                    <label for="email" class="form-label">E-mail</label>
+                    <input type="email" id="email" name="email" class="form-input" placeholder="seu@email.com" autocomplete="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="senha" class="form-label">Senha</label>
+                    <input type="password" id="senha" name="senha" class="form-input" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" id="btn-entrar" class="btn btn-primary btn-shine btn-full">
+                    <span id="btn-conteudo" style="display:inline-flex;align-items:center;gap:8px;">
+                        Entrar no sistema
+                    </span>
+                </button>
+            </form>
+
+            <p class="login-footer">Gestão interna de vendas e lucro bruto</p>
+        </section>
+    </main>
+
+    <script>
+        const wrapper = document.getElementById("login-wrapper");
+        const card = document.getElementById("login-card");
+        const form = document.getElementById("form-login");
+        const erroBox = document.getElementById("login-erro");
+        const btnEntrar = document.getElementById("btn-entrar");
+        const btnConteudo = document.getElementById("btn-conteudo");
+
+        function exibirErro(mensagem) {
+            erroBox.textContent = mensagem;
+            erroBox.classList.add("visivel");
+            card.classList.remove("erro-shake");
+            void card.offsetWidth;
+            card.classList.add("erro-shake");
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            erroBox.classList.remove("visivel");
+
+            const email = document.getElementById("email").value.trim();
+            const senha = document.getElementById("senha").value;
+
+            if (!email || !senha) {
+                exibirErro("Preencha seu e-mail e sua senha.");
+                return;
+            }
+
+            btnEntrar.disabled = true;
+            btnConteudo.innerHTML = '<span class="spinner"></span> <span>Validando acesso...</span>';
+
+            try {
+                const resp = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, senha })
+                });
+                const dados = await resp.json();
+
+                if (!resp.ok) {
+                    exibirErro(dados.erro || "E-mail ou senha inválidos.");
+                    btnEntrar.disabled = false;
+                    btnConteudo.textContent = "Entrar no sistema";
+                    return;
+                }
+
+                btnEntrar.classList.add("sucesso");
+                btnConteudo.innerHTML = `
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline class="check-path" points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Acesso liberado!</span>
+                `;
+
+                setTimeout(() => {
+                    wrapper.classList.add("saindo");
+                    setTimeout(() => {
+                        window.location.href = "/";
+                    }, 340);
+                }, 550);
+
+            } catch (err) {
+                exibirErro("Erro de conexão com o servidor.");
+                btnEntrar.disabled = false;
+                btnConteudo.textContent = "Entrar no sistema";
+            }
+        });
+    </script>
+</body>
+</html>

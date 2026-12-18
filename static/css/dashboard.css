@@ -1,0 +1,704 @@
+/* ==========================================================================
+   LAYOUT PRINCIPAL E SIDEBAR RECOLHÍVEL
+   ========================================================================== */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+    background: radial-gradient(circle at 80% 0%, rgba(16, 185, 129, 0.08) 0%, var(--bg-main) 45%);
+}
+
+.sidebar {
+    width: 256px;
+    background: linear-gradient(180deg, #0E1511 0%, #0A0E0B 100%);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    transition: width var(--transition-smooth), transform var(--transition-smooth);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 40;
+    flex-shrink: 0;
+}
+
+.sidebar.recolhida {
+    width: 80px;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.sidebar-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(16, 185, 129, 0.05));
+    border: 1px solid var(--border-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.sidebar-title-wrap {
+    white-space: nowrap;
+    transition: opacity 200ms ease;
+}
+
+.sidebar.recolhida .sidebar-title-wrap,
+.sidebar.recolhida .nav-label,
+.sidebar.recolhida .sidebar-footer-card {
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    overflow: hidden;
+}
+
+.sidebar-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.sidebar-sub {
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: background-color var(--transition-fast), color var(--transition-fast),
+                border-color var(--transition-fast), transform var(--transition-fast);
+    white-space: nowrap;
+}
+
+.nav-item svg {
+    flex-shrink: 0;
+    transition: transform var(--transition-fast);
+}
+
+.nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+}
+
+.nav-item.ativo {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.08) 100%);
+    color: #ECFDF5;
+    border-color: var(--border-accent);
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.14);
+}
+
+.nav-item.ativo svg {
+    color: var(--accent);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-footer-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    transition: opacity 200ms ease;
+}
+
+.sidebar-footer-card strong {
+    display: block;
+    color: var(--accent);
+    font-size: 0.85rem;
+    margin-top: 2px;
+}
+
+/* ==========================================================================
+   CONTEÚDO PRINCIPAL E TOPBAR
+   ========================================================================== */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(11, 15, 12, 0.75);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.btn-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.btn-icon:hover {
+    border-color: var(--border-accent);
+    background-color: var(--bg-surface-hover);
+}
+
+.greeting-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.greeting-sub {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.context-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+}
+
+.status-dot.alerta {
+    background-color: var(--warning);
+    box-shadow: 0 0 10px var(--warning);
+}
+
+.avatar-md {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10B981, #047857);
+    color: #041A10;
+    font-weight: 800;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.page-container {
+    padding: 24px 28px 40px;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+}
+/* ==========================================================================
+   SELETOR DE VISÃO (PERÍODO VS DIA) E CARDS DE INDICADORES (KPIs)
+   ========================================================================== */
+.view-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.segmented-control {
+    display: inline-flex;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    gap: 4px;
+}
+
+.seg-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.seg-btn.ativo {
+    background-color: var(--accent);
+    color: #041A10;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.kpi-card {
+    background: linear-gradient(160deg, var(--bg-surface) 0%, #101713 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: kpiReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.kpi-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-2px);
+}
+
+.kpi-card:nth-child(1) { animation-delay: 40ms; }
+.kpi-card:nth-child(2) { animation-delay: 110ms; }
+.kpi-card:nth-child(3) { animation-delay: 180ms; }
+.kpi-card:nth-child(4) { animation-delay: 250ms; }
+
+@keyframes kpiReveal {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background-color: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-label {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.kpi-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 2px 0 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+    font-size: 0.78rem;
+    color: var(--accent);
+}
+
+/* ==========================================================================
+   GRID DE GRÁFICOS (CHART.JS), RANKING HORIZONTAL E ATIVIDADES RECENTES
+   ========================================================================== */
+.dashboard-main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.dashboard-bottom-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 0.8fr;
+    gap: 18px;
+}
+
+.panel-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.panel-title svg {
+    color: var(--accent);
+}
+
+.chart-box {
+    position: relative;
+    height: 260px;
+    width: 100%;
+}
+
+.doughnut-box {
+    position: relative;
+    height: 210px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Ranking horizontal animado */
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ranking-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ranking-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.88rem;
+}
+
+.ranking-pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background-color: rgba(16, 185, 129, 0.14);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+.ranking-bar-bg {
+    width: 100%;
+    height: 7px;
+    background-color: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.ranking-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #059669, #10B981);
+    border-radius: 999px;
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: barHorizontalGrow 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes barHorizontalGrow {
+    to { transform: scaleX(1); }
+}
+
+/* Atividades Recentes (Entrada sequencial) */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    opacity: 0;
+    transform: translateY(8px);
+    animation: viewFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.activity-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.activity-desc {
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.activity-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Destaques rápidos (Mais vendido / Mais lucrativo / Melhor dia) */
+.highlight-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.highlight-box {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+}
+
+.highlight-tag {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.highlight-name {
+    font-size: 0.96rem;
+    font-weight: 600;
+    margin-top: 3px;
+}
+
+.highlight-val {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+/* Responsividade Mobile e Tablet */
+@media (max-width: 1120px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-main-grid { grid-template-columns: 1fr; }
+    .dashboard-bottom-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        width: 256px !important;
+    }
+    .sidebar.aberta-mobile {
+        transform: translateX(0);
+    }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .topbar, .page-container { padding-left: 16px; padding-right: 16px; }
+}
+/* ==========================================================================
+   MELHORIAS DE VIDA, ATMOSFERA E MICROINTERAÇÕES NO DASHBOARD
+   ========================================================================== */
+
+/* 1. Atmosfera viva e malha sutil no fundo */
+.app-shell {
+    position: relative;
+    background-color: var(--bg-main);
+    background-image:
+        radial-gradient(circle at 85% 8%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 15% 90%, rgba(16, 185, 129, 0.07) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* 2. Ícones vivos na Sidebar e Topbar */
+.nav-item:hover svg {
+    transform: scale(1.12);
+    color: var(--accent);
+}
+
+#btn-toggle-sidebar svg {
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar.recolhida ~ .main-content #btn-toggle-sidebar svg {
+    transform: rotate(180deg);
+}
+
+.status-dot {
+    animation: pulseDot 2.2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
+}
+
+/* 3. Cartões de KPI com profundidade, brilho no hover e ícone animado */
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, rgba(22, 31, 26, 0.95) 0%, rgba(14, 20, 16, 0.98) 100%);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 220ms ease,
+                box-shadow 220ms ease;
+}
+
+.kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 260ms ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 24px rgba(16, 185, 129, 0.1);
+}
+
+.kpi-card:hover::before {
+    opacity: 1;
+}
+
+.kpi-icon {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
+}
+
+.kpi-card:hover .kpi-icon {
+    transform: scale(1.08) rotate(-3deg);
+    background-color: rgba(16, 185, 129, 0.24);
+}
+
+/* 4. Cartões de painel com borda iluminada sutil */
+.panel-card {
+    background: linear-gradient(170deg, rgba(20, 28, 23, 0.94) 0%, rgba(15, 21, 17, 0.98) 100%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    transition: border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.panel-card:hover {
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+/* 5. Estado vazio convidativo quando ainda não há período aberto */
+.empty-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    min-height: 190px;
+    padding: 20px;
+    border: 1px dashed rgba(16, 185, 129, 0.28);
+    border-radius: var(--radius-md);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.06) 0%, transparent 75%);
+    animation: viewFadeIn 350ms ease;
+}
+
+.empty-state-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    animation: pulseDot 2.6s infinite ease-in-out;
+}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Lucro • Painel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/vendas.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/produtos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/periodos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/relatorios.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/usuarios.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/configuracao.css') }}">
+    <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="app-shell">
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                        <polyline points="16 7 22 7 22 13"></polyline>
+                    </svg>
+                </div>
+                <div class="sidebar-title-wrap">
+                    <div class="sidebar-title">Calculadora de Lucro</div>
+                    <div class="sidebar-sub">Gestão &amp; Resultados</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Menu principal">
+                <button class="nav-item ativo" data-view="dashboard">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                    <span class="nav-label">Dashboard</span>
+                </button>
+
+                <button class="nav-item" data-view="vendas">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    <span class="nav-label">Vendas</span>
+                </button>
+
+                <button class="nav-item" data-view="produtos">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                    <span class="nav-label">Produtos</span>
+                </button>
+
+                <button class="nav-item" data-view="relatorios">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <span class="nav-label">Relatórios</span>
+                </button>
+
+                <button class="nav-item" data-view="periodos">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span class="nav-label">Períodos</span>
+                </button>
+
+                <button class="nav-item apenas-admin" data-view="usuarios" style="display:none;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <span class="nav-label">Usuários</span>
+                </button>
+
+                <button class="nav-item apenas-admin" data-view="auditoria" style="display:none;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span class="nav-label">Auditoria</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-card">
+                    <span>Sessão ativa como:</span>
+                    <strong id="sidebar-perfil">Carregando...</strong>
+                </div>
+                <button id="btn-sair" class="nav-item">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    <span class="nav-label">Sair</span>
+                </button>
+            </div>
+        </aside>
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="btn-toggle-sidebar" class="btn-icon" title="Recolher ou expandir menu" aria-label="Alternar menu">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                    <div>
+                        <h1 id="topbar-saudacao" class="greeting-title">Olá!</h1>
+                        <p class="greeting-sub">Bem-vindo de volta ao seu painel de controle.</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div id="topbar-periodo-pill" class="context-pill">
+                        <span id="topbar-periodo-dot" class="status-dot"></span>
+                        <span id="topbar-periodo-texto">Verificando período...</span>
+                    </div>
+                    <div class="avatar-md" title="Matheus Dev">MD</div>
+                </div>
+            </header>
+
+            <main class="page-container">
+                <section id="view-dashboard" class="app-view view-enter">
+                    <div class="view-toolbar">
+                        <div class="segmented-control" role="tablist" aria-label="Recorte do dashboard">
+                            <button id="btn-recorte-periodo" class="seg-btn ativo" data-recorte="periodo">Visão do Período</button>
+                            <button id="btn-recorte-dia" class="seg-btn" data-recorte="dia">Visão Diária</button>
+                        </div>
+
+                        <div id="seletor-dia-wrap" style="display:none;align-items:center;gap:8px;">
+                            <label for="select-dia-dashboard" class="form-label" style="margin:0;">Dia:</label>
+                            <select id="select-dia-dashboard" class="form-input" style="padding:7px 12px;width:auto;"></select>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <article class="kpi-card">
+                            <div class="kpi-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            </div>
+                            <div>
+                                <div class="kpi-label">Faturamento Total</div>
+                                <div id="kpi-faturamento" class="kpi-value">R$ 0,00</div>
+                                <div id="kpi-faturamento-sub" class="kpi-sub">Receita bruta acumulada</div>
+                            </div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                            </div>
+                            <div>
+                                <div class="kpi-label">Lucro Bruto</div>
+                                <div id="kpi-lucro" class="kpi-value">R$ 0,00</div>
+                                <div id="kpi-margem-sub" class="kpi-sub">Margem bruta: 0,0%</div>
+                            </div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                            </div>
+                            <div>
+                                <div class="kpi-label">Custo de Produção</div>
+                                <div id="kpi-custo" class="kpi-value">R$ 0,00</div>
+                                <div class="kpi-sub">Custo histórico dos itens</div>
+                            </div>
+                        </article>
+
+                        <article class="kpi-card">
+                            <div class="kpi-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                            </div>
+                            <div>
+                                <div class="kpi-label">Produtos Vendidos</div>
+                                <div id="kpi-itens" class="kpi-value">0</div>
+                                <div class="kpi-sub">Unidades comercializadas</div>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="dashboard-main-grid">
+                        <article class="panel-card">
+                            <div class="panel-header">
+                                <h2 class="panel-title">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline></svg>
+                                    <span id="titulo-grafico-evolucao">Evolução no Período</span>
+                                </h2>
+                                <div class="segmented-control">
+                                    <button class="seg-btn ativo" data-serie="ambos">Ambos</button>
+                                    <button class="seg-btn" data-serie="receita">Faturamento</button>
+                                    <button class="seg-btn" data-serie="lucro">Lucro Bruto</button>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chart-evolucao"></canvas>
+                            </div>
+                        </article>
+
+                        <article class="panel-card">
+                            <div class="panel-header">
+                                <h2 class="panel-title">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                                    <span>Distribuição de Vendas</span>
+                                </h2>
+                            </div>
+                            <div class="doughnut-box">
+                                <canvas id="chart-distribuicao"></canvas>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-bottom-grid">
+                        <article class="panel-card">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Produtos Mais Vendidos</h2>
+                            </div>
+                            <div id="dash-ranking-lista" class="ranking-list">
+                                <div class="skeleton" style="height:28px;"></div>
+                                <div class="skeleton" style="height:28px;"></div>
+                                <div class="skeleton" style="height:28px;"></div>
+                            </div>
+                        </article>
+
+                        <article class="panel-card">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Atividades Recentes</h2>
+                            </div>
+                            <div id="dash-atividades-lista" class="activity-list">
+                                <div class="skeleton" style="height:34px;"></div>
+                                <div class="skeleton" style="height:34px;"></div>
+                                <div class="skeleton" style="height:34px;"></div>
+                            </div>
+                        </article>
+
+                        <article class="panel-card">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Destaques do Recorte</h2>
+                            </div>
+                            <div class="highlight-stack">
+                                <div class="highlight-box">
+                                    <div class="highlight-tag">Mais vendido (unidades)</div>
+                                    <div id="destaque-vendido-nome" class="highlight-name">—</div>
+                                    <div id="destaque-vendido-val" class="highlight-val">Sem dados</div>
+                                </div>
+                                <div class="highlight-box">
+                                    <div class="highlight-tag">Maior lucro bruto</div>
+                                    <div id="destaque-lucro-nome" class="highlight-name">—</div>
+                                    <div id="destaque-lucro-val" class="highlight-val">Sem dados</div>
+                                </div>
+                                <div class="highlight-box">
+                                    <div class="highlight-tag">Melhor dia em faturamento</div>
+                                    <div id="destaque-dia-nome" class="highlight-name">—</div>
+                                    <div id="destaque-dia-val" class="highlight-val">Sem dados</div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="view-vendas" class="app-view" style="display:none;"></section>
+                <section id="view-produtos" class="app-view" style="display:none;"></section>
+                <section id="view-relatorios" class="app-view" style="display:none;"></section>
+                <section id="view-periodos" class="app-view" style="display:none;"></section>
+                <section id="view-usuarios" class="app-view" style="display:none;"></section>
+                <section id="view-auditoria" class="app-view" style="display:none;"></section>
+            </main>
+        </div>
+    </div>
+
+    <div id="app-modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:20px;">
+        <div id="app-modal-card" class="panel-card view-enter" style="max-width:440px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+            <div class="panel-header">
+                <h3 id="modal-titulo" class="panel-title">Confirmação</h3>
+                <button id="modal-fechar" class="btn-icon" aria-label="Fechar modal">✕</button>
+            </div>
+            <div id="modal-corpo" style="font-size:0.92rem;color:var(--text-secondary);margin-bottom:18px;"></div>
+            <div id="modal-acoes" style="display:flex;justify-content:flex-end;gap:10px;"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/vendas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/produtos.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/periodos.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/relatorios.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/usuarios.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/configuracao.js') }}"></script>
+</body>
+
+</html>

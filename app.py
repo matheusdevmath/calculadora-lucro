@@ -1,0 +1,77 @@
+import os
+from datetime import timedelta
+import click
+from flask import Flask, jsonify, render_template
+from dotenv import load_dotenv
+from database import get_db_cursor
+from routes.decorators import carregar_usuario_logado, login_required
+from routes.auth import auth_bp
+from routes.admin import admin_bp
+from routes.produtos import produtos_bp
+from routes.periodos import periodos_bp
+from routes.vendas import vendas_bp
+from routes.relatorios import relatorios_bp
+from services.usuario import criar_usuario
+
+load_dotenv()
+
+def create_app():
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "chave-dev-insegura")
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=12)
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+    app.before_request(carregar_usuario_logado)
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(produtos_bp)
+    app.register_blueprint(periodos_bp)
+    app.register_blueprint(vendas_bp)
+    app.register_blueprint(relatorios_bp)
+
+    @app.route("/health")
+    def health_check():
+        try:
+            with get_db_cursor() as cur:
+                cur.execute("SELECT current_user AS usuario, current_database() AS banco;")
+                info = cur.fetchone()
+            return jsonify({
+                "status": "ok",
+                "usuario_banco": info["usuario"],
+                "banco": info["banco"],
+            }), 200
+        except Exception as exc:
+            return jsonify({"status": "erro", "detalhe": str(exc)}), 500
+
+    @app.route("/")
+    @login_required
+    def dashboard_placeholder():
+        return render_template("index.html")
+
+    @app.cli.command("criar-admin")
+    @click.option("--nome", prompt="Nome do administrador", help="Nome completo")
+    @click.option("--email", prompt="E-mail", help="E-mail de login")
+    @click.option("--senha", prompt=True, hide_input=True, confirmation_prompt=True, help="Senha (mín. 6 caracteres)")
+    def comando_criar_admin(nome, email, senha):
+        """Cria o primeiro usuário administrador pelo terminal."""
+        try:
+            admin = criar_usuario(
+                nome=nome,
+                email=email,
+                senha=senha,
+                perfil="administrador",
+                criado_por_id=None,
+                origem="cli",
+            )
+            click.echo(f"Administrador '{admin['nome']}' ({admin['email']}) criado com sucesso! ID: {admin['id']}")
+        except Exception as exc:
+            click.echo(f"Erro ao criar administrador: {exc}", err=True)
+
+    return app
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0", port=5000)

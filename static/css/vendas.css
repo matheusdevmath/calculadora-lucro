@@ -1,0 +1,387 @@
+/* ==========================================================================
+   TELA DE VENDAS - LAYOUT DIVIDIDO (MOCKUP) E ANIMAÇÕES DE ALTA VELOCIDADE
+   ========================================================================== */
+.vendas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.vendas-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Dia de funcionamento: Indicador visual pulsante discreto */
+.dia-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.dia-status-pill.aberto {
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #ECFDF5;
+}
+
+.dia-status-pill.reaberto_admin {
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #FDE68A;
+}
+
+.dia-status-pill.fechado {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #FCA5A5;
+}
+
+.dia-pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: diaPulse 2s infinite ease-in-out;
+}
+
+.dia-status-pill.reaberto_admin .dia-pulse-dot {
+    background-color: var(--warning);
+    box-shadow: 0 0 10px var(--warning);
+}
+
+.dia-status-pill.fechado .dia-pulse-dot {
+    background-color: var(--danger);
+    box-shadow: none;
+    animation: none;
+}
+
+@keyframes diaPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.55; }
+}
+
+.vendas-controles-dia {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Grid Principal: Catálogo à esquerda + Resumo do Dia à direita */
+.vendas-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+/* Coluna Esquerda: Produtos Clicáveis */
+.vendas-catalogo-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 18px;
+}
+
+.vendas-grid-produtos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.venda-prod-card {
+    position: relative;
+    background: linear-gradient(165deg, rgba(24, 34, 28, 0.96) 0%, rgba(13, 19, 15, 0.98) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 180ms ease,
+                box-shadow 180ms ease;
+}
+
+/* Produtos: Efeito sutil de elevação ao passar o mouse */
+.venda-prod-card:hover:not(.bloqueado) {
+    transform: translateY(-4px);
+    border-color: var(--border-accent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), 0 0 16px rgba(16, 185, 129, 0.14);
+}
+
+.venda-prod-card:active:not(.bloqueado) {
+    transform: scale(0.97);
+}
+
+.venda-prod-card.bloqueado {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Adicionar produto: Pequena animação de seleção */
+.venda-prod-card.selecionado-flash {
+    animation: prodSelectFlash 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes prodSelectFlash {
+    0% {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.32);
+        transform: scale(0.97);
+    }
+    60% {
+        transform: scale(1.02);
+    }
+    100% {
+        border-color: var(--border-subtle);
+        box-shadow: none;
+        transform: scale(1);
+    }
+}
+
+.venda-prod-thumb {
+    width: 86px;
+    height: 86px;
+    border-radius: 12px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(11, 15, 12, 0.85) 100%);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.venda-prod-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.venda-prod-nome {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.venda-prod-preco {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.venda-prod-add-hint {
+    margin-top: 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: rgba(255, 255, 255, 0.04);
+    padding: 3px 10px;
+    border-radius: 999px;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.venda-prod-card:hover:not(.bloqueado) .venda-prod-add-hint {
+    background-color: var(--accent);
+    color: #041A10;
+}
+
+/* Coluna Direita: Resumo Consolidado do Dia */
+.vendas-resumo-panel {
+    background: linear-gradient(175deg, #151F19 0%, #0F1612 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    position: sticky;
+    top: 86px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.carrinho-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin: 14px 0 18px;
+}
+
+/* Carrinho: Novo item entrando suavemente */
+.carrinho-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    transition: opacity 240ms ease, transform 240ms ease, border-color 180ms ease;
+}
+
+.carrinho-item.item-novo {
+    animation: itemSlideIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes itemSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Remover produto: Desaparecimento com fade-out */
+.carrinho-item.removendo {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.96);
+    pointer-events: none;
+}
+
+.carrinho-item-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.carrinho-item-nome {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.carrinho-item-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.qtd-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 3px 6px;
+}
+
+.btn-qtd {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.btn-qtd:hover:not(:disabled) {
+    background-color: var(--accent);
+    color: #041A10;
+}
+
+.btn-qtd:active:not(:disabled) {
+    transform: scale(0.9);
+}
+
+.btn-qtd:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Quantidade: Transição numérica ao aumentar ou diminuir */
+.qtd-valor {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+}
+
+.qtd-valor.qtd-pop {
+    animation: qtdPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes qtdPop {
+    0% { transform: scale(1); color: var(--text-primary); }
+    50% { transform: scale(1.32); color: var(--accent); }
+    100% { transform: scale(1); color: var(--text-primary); }
+}
+
+.btn-remover-item {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 6px;
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+.btn-remover-item:hover:not(:disabled) {
+    color: var(--danger);
+    background-color: var(--danger-bg);
+}
+
+/* Bloco de Totais do Dia */
+.resumo-financeiro-box {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.resumo-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.resumo-linha.destaque-lucro {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.resumo-linha.destaque-lucro strong {
+    color: var(--accent);
+    font-size: 1.25rem;
+}
+
+@media (max-width: 980px) {
+    .vendas-layout { grid-template-columns: 1fr; }
+    .vendas-resumo-panel { position: static; }
+}
