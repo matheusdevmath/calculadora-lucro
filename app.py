@@ -102,6 +102,13 @@ def create_app():
 
     return app
 
+    @app.route("/manifest.json")
+    def manifest_file():
+        resp = send_from_directory(app.static_folder, "manifest.json")
+        resp.headers["Content-Type"] = "application/manifest+json"
+        return resp
+
+
 app = create_app()
 
 if __name__ == "__main__":
