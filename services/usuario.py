@@ -1,14 +1,34 @@
+from flask import session, has_request_context
 from werkzeug.security import generate_password_hash, check_password_hash
-from database import get_db_cursor
+from database import get_db_cursor, get_master_cursor
 from services.auditoria import registrar_auditoria
-
 
 def autenticar_usuario(email, senha):
     email_limpo = (email or "").strip().lower()
     if not email_limpo or not senha:
         return None
 
-    with get_db_cursor(commit=True) as cur:
+    # 1. Localiza a empresa do usuário no Banco Mestre
+    with get_master_cursor() as mcur:
+        mcur.execute(
+            """
+            SELECT d.empresa_id, d.ativo AS diretorio_ativo,
+                   e.nome_empresa, e.database_url, e.ativo AS empresa_ativo
+            FROM diretorio_usuarios d
+            JOIN empresas e ON e.id = d.empresa_id
+            WHERE LOWER(d.email) = %s
+            """,
+            (email_limpo,),
+        )
+        vinculo = mcur.fetchone()
+
+    if not vinculo or not vinculo["diretorio_ativo"] or not vinculo["empresa_ativo"]:
+        return None
+
+    tenant_db_url = vinculo["database_url"]
+
+    # 2. Autentica no banco exclusivo da empresa
+    with get_db_cursor(commit=True, custom_db_url=tenant_db_url) as cur:
         cur.execute(
             """
             SELECT id, nome, email, senha_hash, perfil, ativo
@@ -40,11 +60,20 @@ def autenticar_usuario(email, senha):
             "email": usuario["email"],
             "perfil": usuario["perfil"],
             "ativo": usuario["ativo"],
+            "empresa_id": vinculo["empresa_id"],
+            "nome_empresa": vinculo["nome_empresa"],
+            "tenant_db_url": tenant_db_url,
         }
 
+def buscar_usuario_ativo_por_id(usuario_id, empresa_id=None, tenant_db_url=None):
+    if empresa_id:
+        with get_master_cursor() as mcur:
+            mcur.execute("SELECT ativo FROM empresas WHERE id = %s", (empresa_id,))
+            emp = mcur.fetchone()
+            if not emp or not emp["ativo"]:
+                return None
 
-def buscar_usuario_ativo_por_id(usuario_id):
-    with get_db_cursor() as cur:
+    with get_db_cursor(custom_db_url=tenant_db_url) as cur:
         cur.execute(
             """
             SELECT id, nome, email, perfil, ativo
@@ -55,22 +84,16 @@ def buscar_usuario_ativo_por_id(usuario_id):
         )
         return cur.fetchone()
 
-
 def verificar_senha_admin(usuario_id, senha):
     with get_db_cursor() as cur:
         cur.execute(
-            """
-            SELECT senha_hash, perfil, ativo
-            FROM usuarios
-            WHERE id = %s
-            """,
+            "SELECT senha_hash, perfil, ativo FROM usuarios WHERE id = %s",
             (usuario_id,),
         )
         usuario = cur.fetchone()
         if not usuario or not usuario["ativo"] or usuario["perfil"] != "administrador":
             return False
         return check_password_hash(usuario["senha_hash"], senha)
-
 
 def listar_usuarios():
     with get_db_cursor() as cur:
@@ -85,8 +108,11 @@ def listar_usuarios():
         )
         return cur.fetchall()
 
-
-def criar_usuario(nome, email, senha, perfil, criado_por_id=None, origem="backend"):
+def criar_usuario(
+    nome, email, senha, perfil,
+    criado_por_id=None, origem="backend",
+    custom_db_url=None, empresa_id=None
+):
     nome_limpo = (nome or "").strip()
     email_limpo = (email or "").strip().lower()
 
@@ -97,12 +123,22 @@ def criar_usuario(nome, email, senha, perfil, criado_por_id=None, origem="backen
     if perfil not in ("administrador", "operador"):
         raise ValueError("Perfil inválido. Escolha 'administrador' ou 'operador'.")
 
+    emp_id = empresa_id or (session.get("empresa_id") if has_request_context() else None)
+    if not emp_id:
+        raise ValueError("Empresa não identificada na sessão.")
+
+    # Garante unicidade global do e-mail no diretório mestre
+    with get_master_cursor() as mcur:
+        mcur.execute("SELECT id FROM diretorio_usuarios WHERE LOWER(email) = %s", (email_limpo,))
+        if mcur.fetchone():
+            raise ValueError("Este e-mail já está cadastrado no sistema.")
+
     senha_hash = generate_password_hash(senha)
 
-    with get_db_cursor(commit=True) as cur:
+    with get_db_cursor(commit=True, custom_db_url=custom_db_url) as cur:
         cur.execute("SELECT id FROM usuarios WHERE LOWER(email) = %s", (email_limpo,))
         if cur.fetchone():
-            raise ValueError("Já existe um usuário cadastrado com este e-mail.")
+            raise ValueError("Já existe um usuário cadastrado com este e-mail nesta empresa.")
 
         cur.execute(
             """
@@ -129,8 +165,18 @@ def criar_usuario(nome, email, senha, perfil, criado_por_id=None, origem="backen
                 "ativo": novo_usuario["ativo"],
             },
         )
-        return novo_usuario
 
+    # Vincula o novo usuário/funcionário à empresa no Banco Mestre
+    with get_master_cursor(commit=True) as mcur:
+        mcur.execute(
+            """
+            INSERT INTO diretorio_usuarios (email, empresa_id, ativo)
+            VALUES (%s, %s, TRUE)
+            """,
+            (email_limpo, emp_id),
+        )
+
+    return novo_usuario
 
 def alterar_status_ou_perfil_usuario(usuario_alvo_id, novo_perfil, novo_ativo, admin_id):
     if novo_perfil not in ("administrador", "operador"):
@@ -145,7 +191,6 @@ def alterar_status_ou_perfil_usuario(usuario_alvo_id, novo_perfil, novo_ativo, a
         if not atual:
             raise ValueError("Usuário não encontrado.")
 
-        # A trigger trg_proteger_ultimo_admin também valida no banco
         cur.execute(
             """
             UPDATE usuarios
@@ -167,4 +212,12 @@ def alterar_status_ou_perfil_usuario(usuario_alvo_id, novo_perfil, novo_ativo, a
             dados_anteriores={"perfil": atual["perfil"], "ativo": atual["ativo"]},
             dados_novos={"perfil": atualizado["perfil"], "ativo": atualizado["ativo"]},
         )
-        return atualizado
+
+    # Sincroniza status ativo/inativo no diretório mestre
+    with get_master_cursor(commit=True) as mcur:
+        mcur.execute(
+            "UPDATE diretorio_usuarios SET ativo = %s WHERE LOWER(email) = %s",
+            (bool(novo_ativo), atual["email"].lower()),
+        )
+
+    return atualizado

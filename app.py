@@ -12,6 +12,8 @@ from routes.periodos import periodos_bp
 from routes.vendas import vendas_bp
 from routes.relatorios import relatorios_bp
 from services.usuario import criar_usuario
+from routes.master import master_bp
+from flask_cors import CORS
 
 load_dotenv()
 
@@ -23,11 +25,25 @@ def create_app():
     if not app.config["SECRET_KEY"] and is_prod:
         raise RuntimeError("SECRET_KEY obrigatória em produção.")
 
+    app.register_blueprint(master_bp)
+
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=12)
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["SESSION_COOKIE_SECURE"] = is_prod
 
+    CORS(
+        app,
+        supports_credentials=True,
+        origins=[
+            "http://localhost",
+            "https://localhost",
+            "capacitor://localhost",
+            "http://127.0.0.1:5000",
+            "http://localhost:5000",
+            os.getenv("FRONTEND_ORIGIN", ""),
+        ],
+    )
 
     app.before_request(carregar_usuario_logado)
 

@@ -275,10 +275,103 @@
                     </span>
                 </button>
             </form>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle);text-align:center;">
+                <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:10px;">Primeiro acesso da sua empresa?</p>
+                <button type="button" id="btn-abrir-ativacao" class="btn btn-secondary btn-full" style="margin-top:0;">
+                    Ativar Nova Empresa com Código
+                </button>
+            </div>
+
 
             <p class="login-footer">Gestão interna de vendas e lucro bruto</p>
         </section>
     </main>
+    <!-- MODAL ATIVAR EMPRESA COM CÓDIGO -->
+    <div id="modal-ativar-empresa" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);z-index:50;align-items:center;justify-content:center;padding:18px;">
+        <div class="login-card" style="max-width:430px;opacity:1;transform:none;animation:viewFadeIn 260ms ease;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <h2 style="font-size:1.18rem;font-weight:700;">Ativar Minha Empresa</h2>
+                <button type="button" id="btn-fechar-ativacao" class="btn btn-secondary" style="padding:5px 10px;">✕</button>
+            </div>
+
+            <div id="ativacao-erro" class="alert-box" role="alert"></div>
+
+            <form id="form-ativar-empresa" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="atv-codigo">Código de Ativação</label>
+                    <input type="text" id="atv-codigo" class="form-input" placeholder="CALC-XXXX-XXXX" style="text-transform:uppercase;font-weight:700;letter-spacing:0.05em;" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="atv-empresa">Nome da Empresa / Loja</label>
+                    <input type="text" id="atv-empresa" class="form-input" placeholder="Ex: Burger House" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="atv-nome">Seu Nome (Administrador)</label>
+                    <input type="text" id="atv-nome" class="form-input" placeholder="Ex: João Silva" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="atv-email">Seu E-mail de Acesso</label>
+                    <input type="email" id="atv-email" class="form-input" placeholder="joao@empresa.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="atv-senha">Crie uma Senha (mín. 6 caracteres)</label>
+                    <input type="password" id="atv-senha" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" id="btn-confirmar-ativacao" class="btn btn-primary btn-shine btn-full">
+                    Criar Ambiente e Entrar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modalAtv = document.getElementById("modal-ativar-empresa");
+        const erroAtv = document.getElementById("ativacao-erro");
+
+        document.getElementById("btn-abrir-ativacao")?.addEventListener("click", () => {
+            erroAtv.classList.remove("visivel");
+            modalAtv.style.display = "flex";
+        });
+        document.getElementById("btn-fechar-ativacao")?.addEventListener("click", () => {
+            modalAtv.style.display = "none";
+        });
+
+        document.getElementById("form-ativar-empresa")?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            erroAtv.classList.remove("visivel");
+            const btn = document.getElementById("btn-confirmar-ativacao");
+            btn.disabled = true;
+            btn.textContent = "Criando banco exclusivo...";
+
+            try {
+                const resp = await fetch("/api/auth/ativar-empresa", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        codigo: document.getElementById("atv-codigo").value.trim(),
+                        nome_empresa: document.getElementById("atv-empresa").value.trim(),
+                        nome: document.getElementById("atv-nome").value.trim(),
+                        email: document.getElementById("atv-email").value.trim(),
+                        senha: document.getElementById("atv-senha").value
+                    })
+                });
+                const dados = await resp.json();
+                if (!resp.ok) {
+                    erroAtv.textContent = dados.erro || "Erro ao ativar empresa.";
+                    erroAtv.classList.add("visivel");
+                    btn.disabled = false;
+                    btn.textContent = "Criar Ambiente e Entrar";
+                    return;
+                }
+                window.location.href = "/";
+            } catch {
+                erroAtv.textContent = "Erro de conexão com o servidor.";
+                erroAtv.classList.add("visivel");
+                btn.disabled = false;
+                btn.textContent = "Criar Ambiente e Entrar";
+            }
+        });
+    </script>
 
     <script>
         const wrapper = document.getElementById("login-wrapper");

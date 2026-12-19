@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0F0C">
+    <title>Painel Master • Calculadora de Lucro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/produtos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/usuarios.css') }}">
+    <style>
+        .master-shell {
+            min-height: 100vh;
+            padding: 22px 18px 48px;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .master-login-box {
+            max-width: 390px;
+            margin: 10vh auto 0;
+            background: rgba(20, 28, 23, 0.92);
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius-lg);
+            padding: 32px 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .codigo-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            background-color: var(--bg-input);
+            border: 1px dashed var(--border-accent);
+            border-radius: var(--radius-sm);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 1.02rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+        }
+
+        .codigo-box.usado,
+        .codigo-box.revogado {
+            border-color: var(--border-subtle);
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body class="app-shell">
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="master-shell" style="width:100%;">
+        <!-- TELA DE BLOQUEIO MASTER (SENHA MESTRA) -->
+        <section id="master-auth-section" class="master-login-box view-enter">
+            <div style="text-align:center;margin-bottom:24px;">
+                <div class="page-badge-icon" style="margin:0 auto 12px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <h1 class="greeting-title">Painel Master</h1>
+                <p class="greeting-sub">Controle exclusivo de licenças e bancos de clientes</p>
+            </div>
+
+            <form id="form-master-login" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="master-senha-input">Senha Mestra</label>
+                    <input type="password" id="master-senha-input" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" id="btn-master-entrar" class="btn btn-primary btn-shine" style="width:100%;padding:12px;">
+                    Desbloquear Painel
+                </button>
+            </form>
+        </section>
+
+        <!-- PAINEL MASTER DESBLOQUEADO -->
+        <section id="master-panel-section" style="display:none;" class="view-enter">
+            <header class="usuarios-header">
+                <div class="usuarios-title-group">
+                    <div class="page-badge-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <div>
+                        <h1 class="greeting-title">Gestão SaaS • Painel Master</h1>
+                        <p class="greeting-sub">Gere códigos de ativação e gerencie os bancos exclusivos dos clientes</p>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button type="button" id="btn-abrir-gerar-codigo" class="btn btn-primary btn-shine">+ Gerar Código</button>
+                    <button type="button" id="btn-master-sair" class="btn btn-secondary">Sair</button>
+                </div>
+            </header>
+
+            <div class="usuarios-stats-grid">
+                <div class="user-stat-card"><div><span class="kpi-label">Empresas Ativas</span><strong id="mst-stat-empresas" style="font-size:1.35rem;color:var(--accent);">0</strong></div></div>
+                <div class="user-stat-card"><div><span class="kpi-label">Códigos Disponíveis</span><strong id="mst-stat-disp" style="font-size:1.35rem;color:#93C5FD;">0</strong></div></div>
+                <div class="user-stat-card"><div><span class="kpi-label">Códigos Resgatados</span><strong id="mst-stat-usados" style="font-size:1.35rem;">0</strong></div></div>
+            </div>
+
+            <div class="produtos-toolbar">
+                <div class="segmented-control">
+                    <button type="button" class="seg-btn ativo" data-mst-aba="codigos">Códigos de Ativação</button>
+                    <button type="button" class="seg-btn" data-mst-aba="empresas">Empresas &amp; Bancos</button>
+                </div>
+                <div class="search-input-wrap" style="max-width:340px;">
+                    <input type="text" id="mst-busca-input" class="form-input" placeholder="Buscar código, empresa ou e-mail...">
+                </div>
+            </div>
+
+            <div id="master-lista-container"></div>
+        </section>
+    </div>
+
+    <!-- MODAL GERAR CÓDIGO (FADE + ESCALA) -->
+    <div id="modal-gerar-codigo" class="modal-produto-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-produto-card">
+            <div class="panel-header">
+                <h3 class="panel-title">Gerar Código de Ativação</h3>
+                <button type="button" id="btn-fechar-modal-cod" class="btn-icon">✕</button>
+            </div>
+            <form id="form-gerar-codigo" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="cod-observacao">Identificação / Cliente (opcional)</label>
+                    <input type="text" id="cod-observacao" class="form-input" placeholder="Ex: Lanchonete do Carlos - Plano Mensal">
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                    <button type="button" id="btn-cancelar-cod" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="btn-confirmar-gerar-cod" class="btn btn-primary btn-shine">
+                        <span id="btn-gerar-cod-txt">Gerar Código Agora</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE SEGURANÇA REUTILIZÁVEL -->
+    <div id="app-modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);z-index:130;align-items:center;justify-content:center;padding:20px;">
+        <div class="panel-card view-enter" style="max-width:440px;width:100%;">
+            <div class="panel-header">
+                <h3 id="modal-titulo" class="panel-title">Segurança</h3>
+                <button id="modal-fechar" class="btn-icon">✕</button>
+            </div>
+            <div id="modal-corpo" style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:18px;"></div>
+            <div id="modal-acoes" style="display:flex;justify-content:flex-end;gap:10px;"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/master.js') }}"></script>
+</body>
+</html>
