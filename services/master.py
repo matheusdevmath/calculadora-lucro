@@ -96,10 +96,11 @@ def _provisionar_banco_tenant(nome_banco):
     if not TENANT_ADMIN_URL or not TENANT_DB_TEMPLATE_URL:
         raise RuntimeError("Variáveis TENANT_ADMIN_URL e TENANT_DB_TEMPLATE_URL não configuradas.")
 
+    usuario_dono = TENANT_ADMIN_URL.split("://")[1].split(":")[0]
     # 1. Cria o banco exclusivo (CREATE DATABASE exige autocommit=True)
     with psycopg.connect(TENANT_ADMIN_URL, autocommit=True) as conn_admin:
         with conn_admin.cursor() as cur:
-            cur.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(nome_banco)))
+            cur.execute(sql.SQL("CREATE DATABASE {} owner {}").format(sql.Identifier(nome_banco), sql.Identifier(usuario_dono)))
 
     # 2. Aplica o schema.sql consolidado no novo banco
     caminho_schema = os.path.join(current_app.root_path, "schema.sql")
