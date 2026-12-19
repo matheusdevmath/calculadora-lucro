@@ -1,0 +1,180 @@
+/* ==========================================================================
+   TELA DE CONFIGURAÇÕES - ABAS HORIZONTAIS, TOGGLES E PRÉ-VISUALIZAÇÃO
+   ========================================================================== */
+.config-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.config-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Abas de Configuração: Transição horizontal */
+.config-tabs-bar {
+    display: inline-flex;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 5px;
+    gap: 6px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.config-tab-btn {
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, transform 160ms ease;
+}
+
+.config-tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.config-tab-btn.ativo {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.08));
+    color: #ECFDF5;
+    border-color: var(--border-accent);
+}
+
+.config-tab-panel {
+    max-width: 760px;
+    animation: configSlideHorizontal 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes configSlideHorizontal {
+    from {
+        opacity: 0;
+        transform: translateX(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Botões de Alternância (Toggle Switch com movimento suave) */
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.toggle-row:last-of-type {
+    border-bottom: none;
+}
+
+.toggle-info strong {
+    display: block;
+    font-size: 0.94rem;
+    color: var(--text-primary);
+}
+
+.toggle-info span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.switch-control {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.switch-control input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease;
+}
+
+.switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--text-secondary);
+    border-radius: 50%;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
+}
+
+.switch-control input:checked + .switch-slider {
+    background-color: rgba(16, 185, 129, 0.25);
+    border-color: var(--accent);
+}
+
+.switch-control input:checked + .switch-slider::before {
+    transform: translateX(22px);
+    background-color: var(--accent);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+/* Campos inválidos: Destaque sutil e mensagem */
+.form-input.campo-invalido {
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+    animation: fieldShake 300ms ease;
+}
+
+.field-error-msg {
+    display: none;
+    font-size: 0.78rem;
+    color: #FCA5A5;
+    margin-top: 4px;
+}
+
+.field-error-msg.visivel {
+    display: block;
+    animation: viewFadeIn 180ms ease;
+}
+
+@keyframes fieldShake {
+    0%, 100% { transform: translateX(0); }
+    25%, 75% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+}
+
+/* Pré-visualização imediata de preferências visuais */
+body.modo-compacto .kpi-card,
+body.modo-compacto .panel-card {
+    padding: 14px 16px;
+}
+
+body.brilho-intenso .app-shell {
+    background-image:
+        radial-gradient(circle at 85% 8%, rgba(16, 185, 129, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 15% 90%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+}

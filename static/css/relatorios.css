@@ -1,0 +1,159 @@
+/* ==========================================================================
+   TELA DE RELATÓRIOS - ANÁLISE, FILTROS, EXPORTAÇÃO E COMPARAÇÕES
+   ========================================================================== */
+.relatorios-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.relatorios-title-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.relatorios-layout {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 20px;
+    align-items: start;
+}
+
+.relatorios-main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    transition: opacity 220ms ease, transform 220ms ease;
+}
+
+/* Filtros: Transição dos dados apresentados */
+.relatorios-main-col.filtrando {
+    opacity: 0.45;
+    transform: translateY(4px);
+}
+
+.relatorios-charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 18px;
+}
+
+/* Coluna Lateral: Filtros e Exportação (Inspirado no Mockup) */
+.relatorios-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 86px;
+}
+
+.export-btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn-export {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 11px 14px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 160ms ease;
+}
+
+.btn-export:hover:not(:disabled) {
+    border-color: var(--border-accent);
+    background-color: var(--bg-surface-hover);
+    transform: translateY(-2px);
+}
+
+.btn-export.concluido {
+    border-color: var(--accent);
+    background-color: rgba(16, 185, 129, 0.14);
+    color: var(--accent);
+}
+
+.export-tag {
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.export-tag.csv {
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #93C5FD;
+}
+
+.export-tag.pdf {
+    background-color: rgba(239, 68, 68, 0.18);
+    color: #FCA5A5;
+}
+
+/* Tabela Analítica e Comparações com Destaque Visual */
+.relatorio-table-wrap {
+    overflow-x: auto;
+}
+
+.relatorio-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.relatorio-table th,
+.relatorio-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color 180ms ease, color 180ms ease;
+}
+
+.relatorio-table th {
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+
+.relatorio-table tbody tr {
+    cursor: pointer;
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.relatorio-table tbody tr:hover {
+    background-color: rgba(16, 185, 129, 0.06);
+}
+
+/* Comparações: Destaque visual dos valores selecionados */
+.relatorio-table tbody tr.linha-comparada {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.04) 100%);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.relatorio-table tbody tr.linha-comparada td {
+    color: #ECFDF5;
+    font-weight: 600;
+}
+
+@media (max-width: 1140px) {
+    .relatorios-layout { grid-template-columns: 1fr; }
+    .relatorios-side-col { position: static; }
+    .relatorios-charts-row { grid-template-columns: 1fr; }
+}

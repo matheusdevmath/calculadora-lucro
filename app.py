@@ -1,7 +1,7 @@
 import os
 from datetime import timedelta
 import click
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, send_from_directory
 from dotenv import load_dotenv
 from database import get_db_cursor
 from routes.decorators import carregar_usuario_logado, login_required
@@ -17,10 +17,17 @@ load_dotenv()
 
 def create_app():
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "chave-dev-insegura")
+    is_prod = os.getenv("FLASK_ENV") == "production"
+
+    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+    if not app.config["SECRET_KEY"] and is_prod:
+        raise RuntimeError("SECRET_KEY obrigatória em produção.")
+
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=12)
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = is_prod
+
 
     app.before_request(carregar_usuario_logado)
 
@@ -68,6 +75,14 @@ def create_app():
             click.echo(f"Administrador '{admin['nome']}' ({admin['email']}) criado com sucesso! ID: {admin['id']}")
         except Exception as exc:
             click.echo(f"Erro ao criar administrador: {exc}", err=True)
+
+    @app.route("/sw.js")
+    def service_worker():
+        resp = send_from_directory(app.static_folder, "sw.js")
+        resp.headers["Content-Type"] = "application/javascript"
+        resp.headers["Service-Worker-Allowed"] = "/"
+        return resp
+            
 
     return app
 

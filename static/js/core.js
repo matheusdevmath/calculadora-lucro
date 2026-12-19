@@ -198,3 +198,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     await App.atualizarContextoGlobal();
     window.dispatchEvent(new CustomEvent("app:ready"));
 });
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+}

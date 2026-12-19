@@ -1,6 +1,5 @@
 -- ============================================================================
--- CALCULADORA DE LUCRO - SCHEMA INICIAL (PARTE 1: TABELAS E RESTRIÇÕES)
--- Executar conectado como proprietário: calc_admin
+-- CALCULADORA DE LUCRO - SCHEMA CONSOLIDADO (PARTE 1: TABELAS E ÍNDICES)
 -- ============================================================================
 
 -- 1. USUÁRIOS
@@ -22,6 +21,7 @@ CREATE TABLE produtos (
     nome VARCHAR(120) NOT NULL,
     custo_producao NUMERIC(10, 2) NOT NULL CHECK (custo_producao >= 0),
     preco_venda NUMERIC(10, 2) NOT NULL CHECK (preco_venda >= 0),
+    imagem_url TEXT,
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
     criado_por INTEGER NOT NULL REFERENCES usuarios(id),
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -45,7 +45,6 @@ CREATE TABLE periodos (
     )
 );
 
--- Garante que exista no máximo UM período aberto por vez no banco inteiro
 CREATE UNIQUE INDEX uq_unico_periodo_aberto ON periodos (status) WHERE status = 'aberto';
 
 -- 4. VENDAS (Registro de um dia de funcionamento dentro de um período)
@@ -57,12 +56,10 @@ CREATE TABLE vendas (
     criado_por INTEGER NOT NULL REFERENCES usuarios(id),
     fechado_por INTEGER REFERENCES usuarios(id),
     fechado_em TIMESTAMPTZ,
-    -- Controle de sessão administrativa temporária para reabertura de dia fechado
     reaberto_por INTEGER REFERENCES usuarios(id),
     reaberto_em TIMESTAMPTZ,
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    -- Apenas um registro de venda por data dentro do mesmo período
     CONSTRAINT uq_venda_periodo_data UNIQUE (periodo_id, data_venda)
 );
 
@@ -77,7 +74,6 @@ CREATE TABLE itens_vendidos (
     criado_por INTEGER NOT NULL REFERENCES usuarios(id),
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    -- Evita duplicidade do mesmo produto no mesmo dia (agrupamento obrigatório)
     CONSTRAINT uq_item_venda_produto UNIQUE (venda_id, produto_id)
 );
 
@@ -95,7 +91,7 @@ CREATE TABLE auditoria (
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Índices para acelerar consultas dos dashboards e relatórios
+-- ÍNDICES DE PERFORMANCE
 CREATE INDEX idx_vendas_periodo ON vendas(periodo_id);
 CREATE INDEX idx_vendas_data ON vendas(data_venda);
 CREATE INDEX idx_itens_venda_id ON itens_vendidos(venda_id);
@@ -103,11 +99,10 @@ CREATE INDEX idx_itens_produto_id ON itens_vendidos(produto_id);
 CREATE INDEX idx_auditoria_entidade ON auditoria(entidade, registro_id);
 CREATE INDEX idx_auditoria_criado_em ON auditoria(criado_em);
 -- ============================================================================
--- CALCULADORA DE LUCRO - SCHEMA INICIAL (PARTE 2: TRIGGERS E PERMISSÕES)
--- Executar conectado como proprietário: calc_admin
+-- CALCULADORA DE LUCRO - SCHEMA CONSOLIDADO (PARTE 2: TRIGGERS DE SEGURANÇA)
 -- ============================================================================
 
--- 1. FUNÇÃO GENÉRICA PARA ATUALIZAR 'atualizado_em'
+-- 1. ATUALIZAÇÃO AUTOMÁTICA DE TIMESTAMP
 CREATE OR REPLACE FUNCTION fn_atualizar_timestamp()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -128,8 +123,7 @@ FOR EACH ROW EXECUTE FUNCTION fn_atualizar_timestamp();
 CREATE TRIGGER trg_itens_updated BEFORE UPDATE ON itens_vendidos
 FOR EACH ROW EXECUTE FUNCTION fn_atualizar_timestamp();
 
-
--- 2. PROTEÇÃO: MANTER PELO MENOS UM ADMINISTRADOR ATIVO
+-- 2. MANTER PELO MENOS UM ADMINISTRADOR ATIVO
 CREATE OR REPLACE FUNCTION fn_proteger_ultimo_admin()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -154,22 +148,18 @@ CREATE TRIGGER trg_proteger_ultimo_admin
 BEFORE UPDATE ON usuarios
 FOR EACH ROW EXECUTE FUNCTION fn_proteger_ultimo_admin();
 
-
--- 3. REGRAS DE PERÍODO (BLOQUEIO APÓS ENCERRAMENTO E VALIDAÇÃO DE FECHAMENTO)
+-- 3. BLOQUEIO E VALIDAÇÃO DE PERÍODO
 CREATE OR REPLACE FUNCTION fn_validar_periodo()
 RETURNS TRIGGER AS $$
 DECLARE
     dias_pendentes INTEGER;
     ultima_venda DATE;
 BEGIN
-    -- Período já encerrado é definitivo e somente leitura
     IF OLD.status = 'encerrado' THEN
         RAISE EXCEPTION 'Operação bloqueada: períodos encerrados não podem ser reabertos ou alterados.';
     END IF;
 
-    -- Validações ao encerrar o período
     IF OLD.status = 'aberto' AND NEW.status = 'encerrado' THEN
-        -- Verifica se há dias abertos ou em sessão administrativa ativa
         SELECT COUNT(*) INTO dias_pendentes
         FROM vendas
         WHERE periodo_id = OLD.id AND status <> 'fechado';
@@ -178,7 +168,6 @@ BEGIN
             RAISE EXCEPTION 'Operação bloqueada: existem dias abertos ou em reabertura administrativa neste período.';
         END IF;
 
-        -- Verifica se a data final não é anterior à última venda registrada
         SELECT MAX(data_venda) INTO ultima_venda
         FROM vendas
         WHERE periodo_id = OLD.id;
@@ -196,8 +185,7 @@ CREATE TRIGGER trg_validar_periodo
 BEFORE UPDATE ON periodos
 FOR EACH ROW EXECUTE FUNCTION fn_validar_periodo();
 
-
--- 4. REGRAS DE VENDAS (DIA DE FUNCIONAMENTO)
+-- 4. VALIDAÇÃO DE DIA DE FUNCIONAMENTO (VENDAS)
 CREATE OR REPLACE FUNCTION fn_validar_venda()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -218,17 +206,14 @@ BEGIN
             RAISE EXCEPTION 'Um novo dia de venda deve ser iniciado com status aberto.';
         END IF;
     ELSIF TG_OP = 'UPDATE' THEN
-        -- Impede alterar data ou período de uma venda já criada
         IF NEW.periodo_id <> OLD.periodo_id OR NEW.data_venda <> OLD.data_venda THEN
             RAISE EXCEPTION 'Operação bloqueada: não é permitido alterar a data ou o período de um registro diário.';
         END IF;
 
-        -- Se estava fechado, só pode mudar para 'reaberto_admin'
         IF OLD.status = 'fechado' AND NEW.status <> 'reaberto_admin' THEN
             RAISE EXCEPTION 'Operação bloqueada: um dia fechado precisa ser reaberto administrativamente antes de qualquer alteração.';
         END IF;
 
-        -- Ao fechar o dia, limpa metadados da sessão administrativa temporária
         IF NEW.status = 'fechado' THEN
             NEW.reaberto_por = NULL;
             NEW.reaberto_em = NULL;
@@ -243,8 +228,7 @@ CREATE TRIGGER trg_validar_venda
 BEFORE INSERT OR UPDATE ON vendas
 FOR EACH ROW EXECUTE FUNCTION fn_validar_venda();
 
-
--- 5. REGRAS DE ITENS VENDIDOS (BLOQUEIO DE DIA FECHADO E IMUTABILIDADE HISTÓRICA)
+-- 5. BLOQUEIO DE DIA FECHADO E IMUTABILIDADE HISTÓRICA DOS ITENS
 CREATE OR REPLACE FUNCTION fn_validar_item_vendido()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -270,13 +254,11 @@ BEGIN
     END IF;
 
     IF TG_OP = 'INSERT' THEN
-        -- Apenas produtos ativos podem receber novos lançamentos
         SELECT ativo INTO v_produto_ativo FROM produtos WHERE id = NEW.produto_id;
         IF v_produto_ativo IS NOT TRUE THEN
             RAISE EXCEPTION 'Operação bloqueada: produto inativo ou inexistente não pode ser lançado em novas vendas.';
         END IF;
     ELSIF TG_OP = 'UPDATE' THEN
-        -- Preserva a fotografia histórica de custo, preço e produto
         IF NEW.venda_id <> OLD.venda_id
            OR NEW.produto_id <> OLD.produto_id
            OR NEW.custo_unitario_historico <> OLD.custo_unitario_historico
@@ -296,7 +278,6 @@ CREATE TRIGGER trg_validar_item_vendido
 BEFORE INSERT OR UPDATE OR DELETE ON itens_vendidos
 FOR EACH ROW EXECUTE FUNCTION fn_validar_item_vendido();
 
-
 -- 6. AUDITORIA APPEND-ONLY (BLOQUEIA UPDATE E DELETE)
 CREATE OR REPLACE FUNCTION fn_bloquear_alteracao_auditoria()
 RETURNS TRIGGER AS $$
@@ -308,13 +289,10 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_auditoria_imutavel
 BEFORE UPDATE OR DELETE ON auditoria
 FOR EACH ROW EXECUTE FUNCTION fn_bloquear_alteracao_auditoria();
-
-
--- 7. AJUSTE DE PERMISSÕES PARA O USUÁRIO DA APLICAÇÃO (calc_app)
--- Garante que calc_app possa remover itens apenas durante edição de dia aberto
+CREATE ROLE calc_app WITH LOGIN PASSWORD '150206MdM';
+GRANT CONNECT ON DATABASE neondb TO calc_app;
+GRANT USAGE ON SCHEMA public TO calc_app;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO calc_app;
 GRANT DELETE ON TABLE itens_vendidos TO calc_app;
-
--- Garante no nível de privilégios que calc_app só insere e lê na auditoria
 REVOKE UPDATE, DELETE, TRUNCATE ON TABLE auditoria FROM calc_app;
-GRANT SELECT, INSERT ON TABLE auditoria TO calc_app;
-GRANT USAGE, SELECT ON SEQUENCE auditoria_id_seq TO calc_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO calc_app;
