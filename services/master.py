@@ -6,7 +6,6 @@ import psycopg
 from psycopg import sql
 from database import (
     get_master_cursor,
-    get_db_cursor,
     TENANT_ADMIN_URL,
     TENANT_DB_TEMPLATE_URL,
 )
@@ -100,26 +99,32 @@ def _provisionar_banco_tenant(nome_banco):
     # 1. Cria o banco exclusivo (CREATE DATABASE exige autocommit=True)
     with psycopg.connect(TENANT_ADMIN_URL, autocommit=True) as conn_admin:
         with conn_admin.cursor() as cur:
-            cur.execute(sql.SQL("CREATE DATABASE {} OWNER calc_admin").format(sql.Identifier(nome_banco)))
+            cur.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(nome_banco)))
 
-    # 2. Aplica o schema.sql consolidado e permissões do calc_app no novo banco
+    # 2. Aplica o schema.sql consolidado no novo banco
     caminho_schema = os.path.join(current_app.root_path, "schema.sql")
     with open(caminho_schema, "r", encoding="utf-8") as f:
         sql_schema = f.read()
 
-    tenant_admin_db_url = TENANT_ADMIN_URL.rsplit("/", 1)[0] + f"/{nome_banco}"
+    # Preserva parâmetros da URL (ex: ?sslmode=require) ao trocar o nome do banco
+    base_url, sep, query = TENANT_ADMIN_URL.partition("?")
+    tenant_admin_db_url = base_url.rsplit("/", 1)[0] + f"/{nome_banco}" + (sep + query if sep else "")
+
     with psycopg.connect(tenant_admin_db_url, autocommit=True) as conn_tenant:
         with conn_tenant.cursor() as cur:
             cur.execute(sql_schema)
-            cur.execute(
-                """
-                GRANT USAGE ON SCHEMA public TO calc_app;
-                GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO calc_app;
-                GRANT DELETE ON TABLE itens_vendidos TO calc_app;
-                REVOKE UPDATE, DELETE, TRUNCATE ON TABLE auditoria FROM calc_app;
-                GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO calc_app;
-                """
-            )
+            # Aplica permissões restritas caso a role calc_app exista no servidor
+            cur.execute("SELECT 1 FROM pg_roles WHERE rolname = 'calc_app'")
+            if cur.fetchone():
+                cur.execute(
+                    """
+                    GRANT USAGE ON SCHEMA public TO calc_app;
+                    GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO calc_app;
+                    GRANT DELETE ON TABLE itens_vendidos TO calc_app;
+                    REVOKE UPDATE, DELETE, TRUNCATE ON TABLE auditoria FROM calc_app;
+                    GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO calc_app;
+                    """
+                )
 
     return TENANT_DB_TEMPLATE_URL.format(db_name=nome_banco)
 
@@ -171,7 +176,6 @@ def registrar_empresa_com_codigo(codigo_str, nome_empresa, nome_admin, email_adm
             (empresa["id"], email_limpo, cod["id"]),
         )
 
-    # Cria o primeiro administrador dentro do banco exclusivo da empresa e registra no diretório
     admin = criar_usuario(
         nome=nome_limpo,
         email=email_limpo,
